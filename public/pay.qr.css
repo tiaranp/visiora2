@@ -234,6 +234,7 @@ h1.title span{
   display:inline-flex;align-items:center;justify-content:center;
   width:18px;height:18px;border-radius:50%;background:#7c3aed;font-size:7px;font-weight:700;margin-right:8px;
 }
+.row .avatar img{width:100%;height:100%;border-radius:inherit;object-fit:cover}
 .divider{height:1px;background:var(--line);margin:20px 0}
 .line-item{display:flex;justify-content:space-between;font-size:11px;margin-bottom:14px}
 .line-item span{color:#9a98ad}
@@ -253,6 +254,19 @@ h1.title span{
   box-shadow:0 0 28px rgba(124,58,237,.45);transition:.2s;
 }
 .btn-check:hover{transform:translateY(-1px)}
+.btn-check.confirmed{
+  background:linear-gradient(180deg,#059669,#047857);
+  box-shadow:0 0 28px rgba(16,185,129,.35);
+}
+.btn-check.confirmed #checkIcon{animation:check-pop .45s ease-out both}
+@keyframes check-pop{
+  0%{opacity:0;transform:scale(.3) rotate(-20deg)}
+  70%{opacity:1;transform:scale(1.2) rotate(5deg)}
+  100%{transform:scale(1) rotate(0)}
+}
+@media (prefers-reduced-motion:reduce){
+  .btn-check.confirmed #checkIcon{animation:none}
+}
 .btn-row{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-top:10px}
 .btn-sec{
   background:#17161d;border:1px solid var(--line);border-radius:10px;padding:13px;

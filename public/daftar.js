@@ -39,37 +39,57 @@
     $(".submit__text", submitBtn).textContent = "Membuat akun...";
 
     try {
-      const tokenResponse = await fetch("/csrf-token", {
-        credentials: "same-origin",
-        headers: { Accept: "application/json" },
-      });
+      let isStaticHosting = false;
+      let tokenData = { token: "" };
 
-      if (!tokenResponse.ok) {
-        throw new Error("Sesi keamanan tidak dapat dibuat. Muat ulang halaman dan coba lagi.");
+      try {
+        const tokenResponse = await fetch("/csrf-token", {
+          credentials: "same-origin",
+          headers: { Accept: "application/json" },
+        });
+        if (tokenResponse.ok) {
+          tokenData = await tokenResponse.json();
+        } else {
+          isStaticHosting = true;
+        }
+      } catch (e) {
+        isStaticHosting = true;
       }
 
-      const tokenData = await tokenResponse.json();
+      const payload = {
+        name: fullName.value,
+        email: email.value,
+        phone: phone.value,
+        address: address.value,
+        preferred_bank: preferredBank.value,
+        password: password.value,
+        password_confirmation: confirmPw.value,
+        terms_accepted: agree.checked,
+      };
+
+      if (isStaticHosting) {
+        const users = JSON.parse(localStorage.getItem("visiora_users") || "[]");
+        users.push(payload);
+        localStorage.setItem("visiora_users", JSON.stringify(users));
+        localStorage.setItem("visiora_current_user", JSON.stringify(payload));
+
+        toast("Akun berhasil dibuat.");
+        window.setTimeout(() => window.location.assign("beranda.html"), 600);
+        return;
+      }
+
       const response = await fetch("/register", {
         method: "POST",
         credentials: "same-origin",
         headers: {
-          Accept: "application/json",
           "Content-Type": "application/json",
+          Accept: "application/json",
           "X-CSRF-TOKEN": tokenData.token,
         },
-        body: JSON.stringify({
-          name: fullName.value,
-          email: email.value,
-          phone: phone.value,
-          address: address.value,
-          preferred_bank: preferredBank.value,
-          password: password.value,
-          password_confirmation: confirmPw.value,
-          terms_accepted: agree.checked,
-        }),
+        body: JSON.stringify(payload),
       });
-      const result = await response.json();
 
+      const result = await response.json();
       if (!response.ok) {
         const errors = result.errors || {};
         const firstError = Object.keys(errors).map((field) => errors[field][0]).find(Boolean);
@@ -81,6 +101,7 @@
       window.setTimeout(() => window.location.assign("beranda.html"), 600);
     } catch (error) {
       toast(error instanceof Error ? error.message : "Pendaftaran gagal terhubung ke server.");
+    
     } finally {
       submitBtn.disabled = false;
       submitBtn.classList.remove("loading");

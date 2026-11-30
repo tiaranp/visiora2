@@ -1,11 +1,11 @@
 (() => {
   const experts = {
-    alexander: { name: "Alexander Vance", role: "Design Director" },
-    clara: { name: "Clara Santoso", role: "Brand Strategist" },
-    julian: { name: "Julian Rasyid", role: "3D & Motion Artist" },
-    marcus: { name: "Marcus Wijaya", role: "Creative Technologist" },
-    nadira: { name: "Nadira Kencana", role: "UI/UX Architect" },
-    saskia: { name: "Saskia Putri", role: "Interaction Designer" },
+    alexander: { name: "Alexander Vance", role: "Design Director", image: "images/Alexander Vance.jpg" },
+    clara: { name: "Clara Santoso", role: "Brand Strategist", image: "images/Clara Santoso.jpg" },
+    julian: { name: "Julian Rasyid", role: "3D & Motion Artist", image: "images/Julian Rasyid.jpg" },
+    marcus: { name: "Marcus Wijaya", role: "Creative Technologist", image: "images/Marcus Wijaya.jpg" },
+    nadira: { name: "Nadira Kencana", role: "UI/UX Architect", image: "images/Nadira Kencana.jpg" },
+    saskia: { name: "Saskia Putri", role: "Interaction Designer", image: "images/Saskia Putri.jpg" },
   };
   const params = new URLSearchParams(window.location.search);
   const expertId = params.get("expert") || sessionStorage.getItem("visiora:paymentExpert");
@@ -34,5 +34,15 @@
     .toUpperCase();
   document.querySelectorAll("[data-checkout-expert-initials]").forEach((element) => {
     element.textContent = initials;
+  });
+
+  document.querySelectorAll("[data-checkout-expert-photo]").forEach((element) => {
+    const image = document.createElement("img");
+    image.src = expert.image;
+    image.alt = expert.name;
+    image.addEventListener("error", () => {
+      element.textContent = initials;
+    }, { once: true });
+    element.replaceChildren(image);
   });
 })();

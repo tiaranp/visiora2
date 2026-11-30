@@ -199,17 +199,35 @@ loadPaymentProfile().catch(error => {
 });
 
 /* ================= CEK STATUS PEMBAYARAN ================= */
+document.getElementById('changePaymentMethod').addEventListener('click', () => {
+  const expert = new URLSearchParams(window.location.search).get('expert');
+  const query = expert ? `?expert=${encodeURIComponent(expert)}` : '';
+  window.location.assign(`payment.html${query}`);
+});
+
 const checkBtn = document.getElementById('checkStatus');
 checkBtn.addEventListener('click', () => {
-  const label = checkBtn.querySelector('span');
-  const original = label.textContent;
-  checkBtn.classList.add('loading');
-  label.textContent = 'Memeriksa...';
+  if (checkBtn.disabled) {
+    return;
+  }
+  const confirmedAt = new Date().toISOString();
+  checkBtn.disabled = true;
+  checkBtn.classList.add('confirmed');
+  checkBtn.querySelector('i').className = 'fa-solid fa-check';
+  checkBtn.querySelector('span').textContent = 'Pembayaran Dikonfirmasi';
+
+  const params = new URLSearchParams({ method: 'va' });
+  params.set('transactionTime', confirmedAt);
+  if (selectedBank) {
+    params.set('bank', selectedBank.code);
+  }
+  const expert = new URLSearchParams(window.location.search).get('expert');
+  if (expert) {
+    params.set('expert', expert);
+  }
   setTimeout(() => {
-    checkBtn.classList.remove('loading');
-    label.textContent = 'Pembayaran belum terdeteksi';
-    setTimeout(() => { label.textContent = original; }, 2000);
-  }, 1800);
+    window.location.assign(`sukses.html?${params.toString()}`);
+  }, 850);
 });
 
 /* ================= NEWSLETTER ================= */

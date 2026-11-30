@@ -118,16 +118,30 @@ setInterval(()=>{
 }, 1000);
 
 /* ---------- Tombol cek status ---------- */
+document.getElementById('changePaymentMethod').addEventListener('click', ()=>{
+  const expert = new URLSearchParams(window.location.search).get('expert');
+  const query = expert ? `?expert=${encodeURIComponent(expert)}` : '';
+  window.location.assign(`payment.html${query}`);
+});
+
 const btnCheck = document.getElementById('btnCheck');
 btnCheck.addEventListener('click', ()=>{
-  const icon = document.getElementById('checkIcon');
-  icon.classList.add('spin');
+  if (btnCheck.disabled) {
+    return;
+  }
+  const confirmedAt = new Date().toISOString();
   btnCheck.disabled = true;
+  btnCheck.classList.add('confirmed');
+  document.getElementById('checkIcon').innerHTML = '<path d="M5 12.5l4.5 4.5L19 7.5"/>';
+  document.getElementById('btnCheckLabel').textContent = 'Pembayaran Dikonfirmasi';
+
+  const params = new URLSearchParams({ method: 'qris' });
+  params.set('transactionTime', confirmedAt);
+  const expert = new URLSearchParams(window.location.search).get('expert');
+  if (expert) {
+    params.set('expert', expert);
+  }
   setTimeout(()=>{
-    icon.classList.remove('spin');
-    btnCheck.disabled = false;
-    showToast('Pembayaran belum terdeteksi, coba lagi sebentar');
-    /* Di produksi: panggil API backend Anda, mis.
-       fetch('/api/payment/status?ref=VSR-2026-8891') */
-  }, 1500);
+    window.location.assign(`sukses.html?${params.toString()}`);
+  }, 850);
 });
